@@ -1,0 +1,163 @@
+{% extends 'gym/base.html' %}
+
+{% block content %}
+
+<style>
+    /* Page title */
+    h1 {
+        font-weight: 700;
+        color: #2c3e50;
+    }
+
+    /* Dashboard stat cards */
+    .card.bg-primary,
+    .card.bg-success,
+    .card.bg-info {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.bg-primary:hover,
+    .card.bg-success:hover,
+    .card.bg-info:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-title {
+        font-weight: 600;
+        letter-spacing: 0.03em;
+    }
+
+    .display-4 {
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    /* Quick action buttons */
+    .card.bg-info .btn-light {
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    /* Recent members card */
+    .card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        font-weight: 700;
+    }
+
+    /* Table styling */
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #495057;
+    }
+
+    .table tbody td {
+        vertical-align: middle;
+        font-size: 0.95rem;
+    }
+
+    /* Status badges */
+    .badge {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 20px;
+    }
+
+    /* Spacing */
+    .row.mt-4 {
+        margin-top: 32px !important;
+    }
+</style>
+
+<h1 class="mb-4">Dashboard</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Members</h5>
+                <p class="card-text display-4">{{ total_members }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Active Members</h5>
+                <p class="card-text display-4">{{ active_members }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'member_create' %}" class="btn btn-light">Add Member</a>
+                    <a href="{% url 'payment_create' %}" class="btn btn-light">Record Payment</a>
+                    <a href="{% url 'attendance_create' %}" class="btn btn-light">Check-in Member</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Members</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Join Date</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in members|slice:":5" %}
+                        <tr>
+                            <td>{{ member.user.get_full_name }}</td>
+                            <td>{{ member.phone }}</td>
+                            <td>{{ member.join_date }}</td>
+                            <td>{{ member.expiry_date }}</td>
+                            <td>
+                                {% if member.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Expired</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
